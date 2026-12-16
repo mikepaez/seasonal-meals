@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Seasonal Meals icon">
+  <rect width="64" height="64" rx="16" fill="#2f6f4e"/>
+  <path d="M18 39c0-11 8-22 25-24-2 15-10 24-22 24h-3Z" fill="#d9f99d"/>
+  <path d="M22 44c6-8 14-14 23-20" fill="none" stroke="#2f6f4e" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="43" r="8" fill="#fbbf24"/>
+  <path d="M40.5 43l2.4 2.4 4.8-4.8" fill="none" stroke="#1c2a21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

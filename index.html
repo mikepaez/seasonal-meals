@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Seasonal Meals BE — Belgian Meal &amp; Grocery Planner</title>
+  <meta name="description" content="Belgian 12-month seasonal produce calendar, low-waste athlete weekly meal planner, and Colruyt/Delhaize/Aldi/Lidl-friendly grocery list.">
+  <meta name="theme-color" content="#2f6f4e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Seasonal Meals">
+  <script>
+    // Link web manifest only over http(s) (e.g. GitHub Pages) so file:// raises zero CORS errors.
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      var m = document.createElement('link');
+      m.rel = 'manifest';
+      m.href = 'manifest.webmanifest';
+      document.head.appendChild(m);
+    }
+  </script>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="28" height="28">
+        <div class="brand-text">
+          <span class="brand-name">Seasonal Meals</span>
+          <span class="brand-sub">Belgium · Athlete Budget</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="month-picker">
+          <span class="sr-only">Select month</span>
+          <select id="monthSelect" aria-label="Month"></select>
+        </label>
+        <button id="themeBtn" class="icon-btn" type="button" title="Toggle light/dark mode" aria-label="Toggle light or dark mode">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="App sections">
+      <button type="button" class="tab-btn" role="tab" id="tabPlan" data-tab="plan" aria-selected="true" aria-controls="panelPlan">Plan</button>
+      <button type="button" class="tab-btn" role="tab" id="tabGroceries" data-tab="groceries" aria-selected="false" aria-controls="panelGroceries">
+        Groceries <span id="groceryTabBadge" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabSeason" data-tab="season" aria-selected="false" aria-controls="panelSeason">Season</button>
+      <button type="button" class="tab-btn" role="tab" id="tabRecipes" data-tab="recipes" aria-selected="false" aria-controls="panelRecipes">Recipes</button>
+    </nav>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <main class="container">
+    <!-- ==================== PLAN TAB ==================== -->
+    <section id="panelPlan" class="panel" role="tabpanel" aria-labelledby="tabPlan">
+      <div class="controls-card">
+        <div class="control-row">
+          <div class="control-group" role="group" aria-label="Number of days">
+            <span class="control-label">Days</span>
+            <div class="seg" id="daysSeg">
+              <button type="button" data-days="3">3</button>
+              <button type="button" data-days="4">4</button>
+              <button type="button" data-days="5">5</button>
+              <button type="button" data-days="6">6</button>
+              <button type="button" data-days="7">7</button>
+            </div>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Servings per meal">
+            <span class="control-label">Servings</span>
+            <div class="seg" id="servingsSeg">
+              <button type="button" data-servings="1">1</button>
+              <button type="button" data-servings="2">2</button>
+              <button type="button" data-servings="3">3</button>
+              <button type="button" data-servings="4">4</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-row control-row-bottom">
+          <div class="control-group control-group-grow" role="group" aria-label="Dietary filter">
+            <span class="control-label">Filter</span>
+            <div class="seg seg-wrap" id="filterSeg">
+              <button type="button" data-filter="all">All</button>
+              <button type="button" data-filter="vegetarian">Veg</button>
+              <button type="button" data-filter="quick">≤25m</button>
+              <button type="button" data-filter="high-protein">High-P</button>
+            </div>
+          </div>
+
+          <button type="button" id="generateBtn" class="btn btn-primary">Generate Week</button>
+        </div>
+      </div>
+
+      <div id="planSummary" class="summary-bar" aria-live="polite"></div>
+      <div id="planList" class="plan-list"></div>
+    </section>
+
+    <!-- ==================== GROCERIES TAB ==================== -->
+    <section id="panelGroceries" class="panel" role="tabpanel" aria-labelledby="tabGroceries" hidden>
+      <div class="grocery-head">
+        <div>
+          <h2 class="section-title">Supermarket List</h2>
+          <p id="groceryMeta" class="small muted"></p>
+        </div>
+        <div class="grocery-actions">
+          <button type="button" id="copyListBtn" class="btn btn-primary btn-sm">Copy list</button>
+          <button type="button" id="clearCheckedBtn" class="btn btn-ghost btn-sm">Clear checked</button>
+        </div>
+      </div>
+
+      <form id="extraForm" class="extra-form" autocomplete="off">
+        <input id="extraInput" type="text" placeholder="Add extra (e.g. Coffee, Oats, Bananas)" aria-label="Add custom grocery item" maxlength="80">
+        <button type="submit" class="btn btn-sm">+ Add</button>
+      </form>
+
+      <div id="groceryGroups" class="grocery-groups"></div>
+    </section>
+
+    <!-- ==================== IN SEASON TAB ==================== -->
+    <section id="panelSeason" class="panel" role="tabpanel" aria-labelledby="tabSeason" hidden>
+      <div class="season-head">
+        <h2 id="seasonTitle" class="section-title">In Season in Belgium</h2>
+        <p id="seasonSub" class="small muted"></p>
+      </div>
+      <div id="seasonContent" class="season-content"></div>
+    </section>
+
+    <!-- ==================== RECIPES TAB ==================== -->
+    <section id="panelRecipes" class="panel" role="tabpanel" aria-labelledby="tabRecipes" hidden>
+      <div class="recipes-toolbar">
+        <input id="recipeSearch" type="search" placeholder="Search meals or ingredients (e.g. witloof, cod)" aria-label="Search recipes">
+        <label class="toggle-chip">
+          <input type="checkbox" id="recipeSeasonOnly">
+          <span>In season only</span>
+        </label>
+      </div>
+      <div id="recipeProduceChip" class="active-chip-row" hidden></div>
+      <p id="recipeCount" class="small muted"></p>
+      <div id="recipeList" class="recipe-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer small muted">
+    <p>Belgian seasonal produce calendar &amp; low-waste meal planner. Offline-ready, zero tracking — all plans &amp; ticks stay in your browser.</p>
+  </footer>
+
+  <!-- Recipe Detail Sheet -->
+  <div id="recipeSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <h3 id="sheetTitle"></h3>
+          <p id="sheetMeta" class="small muted"></p>
+        </div>
+        <button type="button" class="icon-btn" id="sheetClose" aria-label="Close recipe">✕</button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Pick / Swap Meal Dialog -->
+  <div id="pickSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+    <div class="sheet-backdrop" data-close-pick></div>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <h3 id="pickTitle">Choose meal</h3>
+          <p id="pickSub" class="small muted"></p>
+        </div>
+        <button type="button" class="icon-btn" id="pickClose" aria-label="Close picker">✕</button>
+      </div>
+      <div class="pick-search-wrap">
+        <input id="pickSearch" type="search" placeholder="Filter meals..." aria-label="Filter meal choices">
+      </div>
+      <div id="pickBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

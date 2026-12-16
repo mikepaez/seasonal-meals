@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Node (no dependencies are used, keep clean if local tooling is added)
+node_modules/
+npm-debug.log*
+
+# Local artefacts
+screenshots/
+.env

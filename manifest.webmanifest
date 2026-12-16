@@ -1,0 +1,16 @@
+{
+  "name": "Seasonal Meals BE — Belgian Meal & Grocery Planner",
+  "short_name": "Seasonal Meals",
+  "description": "Belgian seasonal produce calendar, low-waste athlete weekly meal planner, and supermarket grocery list.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7f4",
+  "theme_color": "#2f6f4e",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

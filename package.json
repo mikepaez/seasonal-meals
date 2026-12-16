@@ -1,0 +1,15 @@
+{
+  "name": "seasonal-meals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Belgian Seasonal Meal & Grocery Planner — 12-month produce calendar, low-waste athlete weekly planner, and supermarket grocery list. Zero build step, zero dependencies.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "test:unit": "SKIP_LIVE=1 node --test",
+    "check:browser": "node tests/browser-check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
